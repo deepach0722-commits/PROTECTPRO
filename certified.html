@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Certified Apps Directory</title>
+    <style>
+      body {
+        background: #f6f8fb;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        margin: 0; padding: 40px;
+      }
+      h2 {
+        color: #202046;
+        font-size: 2.5rem;
+        margin-bottom: 8px;
+        letter-spacing: 1px;
+        text-align: center;
+      }
+      #refresh {
+        display: block;
+        margin: 0 auto 32px auto;
+        background: #4176f3;
+        color: #fff;
+        border: none;
+        padding: 10px 28px;
+        border-radius: 24px;
+        font-size: 1.1rem;
+        cursor: pointer;
+        box-shadow: 0 2px 12px #689cf31a;
+        transition: background 0.2s;
+      }
+      #refresh:hover {
+        background: #174cc6;
+      }
+      ul#applist {
+        list-style: none;
+        max-width: 650px;
+        margin: 0 auto;
+        padding: 0;
+      }
+      li.app-card {
+        background: #fff;
+        margin-bottom: 18px;
+        border-radius: 12px;
+        box-shadow: 0 2px 16px #aabdce29;
+        padding: 24px 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        font-size: 1.07rem;
+      }
+      .app-title {
+        font-size: 1.3rem;
+        color: #2744a3;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+      }
+      .app-url {
+        text-decoration: none;
+        color: #4176f3;
+        font-size: 1.07rem;
+        word-break: break-all;
+      }
+      .score {
+        background: #e7f1fe;
+        color: #2367c2;
+        padding: 4px 10px;
+        border-radius: 8px;
+        font-weight: 500;
+        display: inline-block;
+      }
+      .cert-link {
+        color: #fff;
+        background: #22b573;
+        padding: 6px 18px;
+        border-radius: 8px;
+        text-decoration: none;
+        margin-top: 6px;
+        font-size: 1.03rem;
+        display: inline-block;
+        transition: background 0.2s;
+      }
+      .cert-link:hover {
+        background: #1e8b5c;
+      }
+      @media (max-width: 700px) {
+        body {padding: 10px;}
+        ul#applist {max-width: 98vw;}
+        li.app-card {padding: 18px 10px;}
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Certified Apps Directory</h2>
+    <button id="refresh" onclick="loadApps()">Refresh List</button>
+    <ul id="applist"></ul>
+    <script>
+      async function loadApps(){
+        let resp = await fetch('http://localhost:5000/certified');
+        let arr = await resp.json();
+        document.getElementById('applist').innerHTML = arr.length === 0
+          ? "<div style='text-align:center;color:#888;'>No certified apps found yet.</div>"
+          : arr.map(a => `
+            <li class="app-card">
+              <div class="app-title">${a.app_name}</div>
+              <div><span class="score">Score: ${a.score}</span></div>
+              <div><a class="app-url" href="${a.url}" target="_blank">${a.url}</a></div>
+              ${a.certificate_path
+                ? `<a class="cert-link" href="http://localhost:5000/${a.certificate_path.replace(/\\/g,'/')}" target="_blank">Download Certificate</a>`
+                : ""}
+            </li>
+        `).join('');
+      }
+      loadApps();
+    </script>
+  </body>
+</html>

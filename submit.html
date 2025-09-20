@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+  <body>
+    <h2>Submit Your App For Certification</h2>
+    <form id="appForm">
+      App Name: <input name="app_name"><br>
+      App URL: <input name="url"><br>
+      Developer ID: <input name="developer_id"><br>
+      <button type="submit">Submit App</button>
+    </form>
+    <pre id="result"></pre>
+    <script>
+      document.getElementById('appForm').onsubmit = async function(e){
+        e.preventDefault();
+        let data = {
+          app_name: this.app_name.value,
+          url: this.url.value,
+          developer_id: this.developer_id.value
+        };
+        let resp = await fetch('http://localhost:5000/submit', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+        document.getElementById('result').textContent = await resp.text();
+      }
+    </script>
+  </body>
+</html>
